@@ -1,43 +1,51 @@
-let selectedGameBox = null;
 
-function setSelectedColor(colorBox, selectColorBoxes) {
-    if (selectedGameBox) {
+class Game {
+    selectedGameBox = null;
+
+    setSelectedColor(colorBox, selectColorBoxes) {
+        if (this.selectedGameBox) {
+            selectColorBoxes.forEach(selectColorBox => {
+                selectColorBox.classList.remove("selectColorBox__active")
+            });
+
+            colorBox.classList.add("selectColorBox__active");
+
+            this.selectedGameBox.classList.remove("color-pink");
+            this.selectedGameBox.classList.remove("color-green");
+            this.selectedGameBox.classList.remove("color-blue")
+            this.selectedGameBox.classList.add(`color-${colorBox.id}`);
+        }
+    }
+
+    setSelectGameBox(gameBox, gameBoxes) {
+        gameBoxes.forEach((box) => {
+            box.dataset.select = "N";
+            box.classList.remove("touchBlock_active");
+        });
+        gameBox.classList.add("touchBlock_active");
+        this.selectedGameBox = gameBox;
+    }
+
+    start() {
+        const selectColorBoxes = document.querySelectorAll('.selectColorBox');
+        const gameBoxes = document.querySelectorAll(".touchBlock");
+
         selectColorBoxes.forEach(selectColorBox => {
-            selectColorBox.classList.remove("selectColorBox__active")
+            selectColorBox.addEventListener("mousedown", () => { this.setSelectedColor(selectColorBox, selectColorBoxes) });
         });
 
-        colorBox.classList.add("selectColorBox__active");
 
-        selectedGameBox.classList.remove("color-pink");
-        selectedGameBox.classList.remove("color-green");
-        selectedGameBox.classList.remove("color-blue")
-        selectedGameBox.classList.add(`color-${colorBox.id}`);
-        console.log(selectedGameBox);
+        gameBoxes.forEach((gameBox) => {
+            gameBox.addEventListener("mousedown", () => {
+                this.setSelectGameBox(gameBox, gameBoxes);
+            });
+        });
     }
-}
 
-function setSelectGameBox(gameBox, gameBoxes) {
-    gameBoxes.forEach((box) => {
-        box.dataset.select = "N";
-        box.classList.remove("touchBlock_active");
-    });
-    gameBox.classList.add("touchBlock_active");
-    selectedGameBox = gameBox;
-    console.log(selectedGameBox);
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    const selectColorBoxes = document.querySelectorAll('.selectColorBox');
-    const gameBoxes = document.querySelectorAll(".touchBlock");
+    const game = new Game();
 
-    selectColorBoxes.forEach(selectColorBox => {
-        selectColorBox.addEventListener("mousedown", () => { setSelectedColor(selectColorBox, selectColorBoxes) });
-    });
-
-
-    gameBoxes.forEach((gameBox) => {
-        gameBox.addEventListener("mousedown", () => {
-            setSelectGameBox(gameBox, gameBoxes);
-        });
-    });
+    game.start();
 });

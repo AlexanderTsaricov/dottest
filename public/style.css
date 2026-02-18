@@ -20,11 +20,9 @@
   height: 150px;
   border: 1px solid;
   cursor: pointer;
-  transition: all 0.5s ease-in-out;
 }
 .touchBlock:hover {
   border: 1px dashed;
-  transition: all 0.5s ease-in-out;
 }
 .touchBlock_active {
   border: 2px dotted;

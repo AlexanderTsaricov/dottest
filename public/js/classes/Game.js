@@ -1,14 +1,20 @@
 export default class Game {
     selectedGameBox = null;
+    anotherGameBox = null;
     mooving = false;
     moovingGameBox = null;
     startMouseCoordinate = null;
 
-    setSelectedColor(colorBox, selectColorBoxes) {
+    removeActiveColorClasses() {
+        const activeColors = document.querySelectorAll(".selectColorBox__active");
+        activeColors.forEach((activeColor) => {
+            activeColor.classList.remove("selectColorBox__active");
+        });
+    }
+
+    setSelectedColor(colorBox) {
         if (this.selectedGameBox) {
-            selectColorBoxes.forEach(selectColorBox => {
-                selectColorBox.classList.remove("selectColorBox__active")
-            });
+            this.removeActiveColorClasses();
 
             colorBox.classList.add("selectColorBox__active");
 
@@ -16,7 +22,14 @@ export default class Game {
             this.selectedGameBox.classList.remove("color-green");
             this.selectedGameBox.classList.remove("color-blue")
             this.selectedGameBox.classList.add(`color-${colorBox.id}`);
+            this.selectedGameBox.dataset.color = colorBox.id;
         }
+    }
+
+    setActiveColor(color) {
+        const colorBox = document.querySelector(`#${color}`);
+        this.removeActiveColorClasses();
+        colorBox.classList.add("selectColorBox__active");
     }
 
     setSelectGameBox(gameBox, gameBoxes) {
@@ -26,8 +39,10 @@ export default class Game {
         });
         gameBox.classList.add("touchBlock_active");
         this.selectedGameBox = gameBox;
+        this.setActiveColor(gameBox.dataset.color);
     }
 
+    // TODO: доделать прилепание
     mooveGameBox() {
         const gameContainer = document.querySelector(".gameContainer");
         gameContainer.addEventListener("mousemove", (event) => {
@@ -66,7 +81,7 @@ export default class Game {
 
         selectColorBoxes.forEach(selectColorBox => {
             selectColorBox.addEventListener("mousedown", () => {
-                this.setSelectedColor(selectColorBox, selectColorBoxes);
+                this.setSelectedColor(selectColorBox);
             });
 
         });
@@ -81,7 +96,13 @@ export default class Game {
                 const mouseX = event.pageX;
                 const mouseY = event.pageY;
 
-                this.startMouseCoordinate = [mouseX, mouseY]
+                this.startMouseCoordinate = [mouseX, mouseY];
+                this.anotherGameBox = [];
+                gameBoxes.forEach((item) => {
+                    if (gameBox !== item) {
+                        this.anotherGameBox.push(item);
+                    }
+                });
             });
         });
 
@@ -89,6 +110,7 @@ export default class Game {
             this.mooving = false;
             this.moovingGameBox = null;
             this.startMouseCoordinate = null;
+            this.anotherGameBox = null;
         });
 
         this.mooveGameBox();

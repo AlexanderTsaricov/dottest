@@ -54,6 +54,11 @@ export default class Game {
         // Координаты мыши
         const mouseX = mouseMooveEvent.pageX;
         const mouseY = mouseMooveEvent.pageY;
+        let flag = true;
+
+        // Новая позиция блока
+        const newPosX = mouseX - this.startMouseCoordinate[0] + offsetGameBoxX;
+        const newPosY = mouseY - this.startMouseCoordinate[1] + offsetGameBoxY;
 
         this.connectedElements.forEach((element) => {
             if (box !== element) {
@@ -64,16 +69,17 @@ export default class Game {
                 const newElementPosX = mouseX - this.startMouseCoordinate[0] + offsetElementX;
                 const newElementPosY = mouseY - this.startMouseCoordinate[1] + offsetElementY;
 
-                element.style.left = `${newElementPosX}px`;
-                element.style.top = `${newElementPosY}px`;
+                if (newElementPosX >= 0 && newElementPosY >= 0 && newElementPosX <= 650 && newElementPosY <= 650 && newPosX >= 0 && newPosY >= 0 && newPosX <= 650 && newPosY <= 650) {
+                    element.style.left = `${newElementPosX}px`;
+                    element.style.top = `${newElementPosY}px`;
+                } else {
+                    flag = false;
+                }
+
             }
         });
 
-        // Новая позиция блока
-        const newPosX = mouseX - this.startMouseCoordinate[0] + offsetGameBoxX;
-        const newPosY = mouseY - this.startMouseCoordinate[1] + offsetGameBoxY;
-
-        if (newPosX >= 0 && newPosY >= 0 && newPosX <= 650 && newPosY <= 650) {
+        if (newPosX >= 0 && newPosY >= 0 && newPosX <= 650 && newPosY <= 650 && flag) {
             box.style.left = `${newPosX}px`;
             box.style.top = `${newPosY}px`;
         }
@@ -87,7 +93,7 @@ export default class Game {
         const offsetBox_2 = [rectBox_2.left, rectBox_2.right, rectBox_2.top, rectBox_2.bottom];
         let result = false;
         const resultOffset = [
-            offsetBox_1[0] - offsetBox_2[1], 
+            offsetBox_1[0] - offsetBox_2[1],
             offsetBox_1[1] - offsetBox_2[0],
             offsetBox_1[2] - offsetBox_2[3],
             offsetBox_1[3] - offsetBox_2[2]
@@ -126,7 +132,7 @@ export default class Game {
         return result;
     }
 
-    unconnect () {
+    unconnect() {
         if (this.unconnectBtn && !this.unconnectBtn.disabled) {
             this.connectedElements.forEach(element => {
                 if (element !== this.selectedGameBox) {
@@ -141,7 +147,7 @@ export default class Game {
             this.connectedElements = [];
 
             this.unconnectBtn.disabled = true;
-        } 
+        }
     }
 
     mooveActiveGameBox() {

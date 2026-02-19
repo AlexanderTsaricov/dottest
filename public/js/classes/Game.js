@@ -85,14 +85,36 @@ export default class Game {
         const offsetBox_1 = [rectBox_1.left, rectBox_1.right, rectBox_1.top, rectBox_1.bottom];
         const offsetBox_2 = [rectBox_2.left, rectBox_2.right, rectBox_2.top, rectBox_2.bottom];
         let result = false;
-        offsetBox_1.forEach((offsetSideBox_1) => {
-            offsetBox_2.forEach((offsetSideBox_2) => {
-                const difference = offsetSideBox_1 - offsetSideBox_2;
-                if (difference == 0) {
-                    result = true;
-                }
-            });
-        });
+        const resultOffset = [
+            offsetBox_1[0] - offsetBox_2[1], 
+            offsetBox_1[1] - offsetBox_2[0],
+            offsetBox_1[2] - offsetBox_2[3],
+            offsetBox_1[3] - offsetBox_2[2]
+        ]
+        //console.log(resultOffset);
+        if (resultOffset[1] == 0) {
+            if (resultOffset[3] >= 0 && resultOffset[3] <= 300) {
+                result = true;
+            }
+        }
+
+        if (resultOffset[3] == 0) {
+            if (resultOffset[1] >= 0 && resultOffset[1] <= 300) {
+                result = true;
+            }
+        }
+
+        if (resultOffset[0] == 0) {
+            if (resultOffset[2] <= 0 && resultOffset[2] >= -300) {
+                result = true;
+            }
+        }
+
+        if (resultOffset[2] == 0) {
+            if (resultOffset[0] <= 0 && resultOffset[0] >= -300) {
+                result = true;
+            }
+        }
 
         return result;
     }

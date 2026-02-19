@@ -139,6 +139,8 @@ export default class Game {
             });
 
             this.connectedElements = [];
+
+            this.unconnectBtn.disabled = true;
         } 
     }
 

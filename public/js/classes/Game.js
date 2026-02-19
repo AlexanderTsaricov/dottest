@@ -4,6 +4,7 @@ export default class Game {
     mooving = false;
     moovingGameBox = null;
     startMouseCoordinate = null;
+    connectedElements = [];
 
     removeActiveColorClasses() {
         const activeColors = document.querySelectorAll(".selectColorBox__active");
@@ -42,31 +43,76 @@ export default class Game {
         this.setActiveColor(gameBox.dataset.color);
     }
 
-    // TODO: доделать прилепание
-    mooveGameBox() {
+    mooveGameBox(box, mouseMooveEvent) {
+        const gameContainer = document.querySelector(".gameContainer");
+        const rectGameBox = box.getBoundingClientRect();
+        const rectContainer = gameContainer.getBoundingClientRect();
+        const offsetGameBoxX = rectGameBox.left - rectContainer.left;
+        const offsetGameBoxY = rectGameBox.top - rectContainer.top;
+
+        // Координаты мыши
+        const mouseX = mouseMooveEvent.pageX;
+        const mouseY = mouseMooveEvent.pageY;
+
+        this.connectedElements.forEach((element) => {
+            if (box !== element) {
+                const rectElement = element.getBoundingClientRect();
+                const offsetElementX = rectElement.left - rectContainer.left;
+                const offsetElementY = rectElement.top - rectContainer.top;
+
+                const newElementPosX = mouseX - this.startMouseCoordinate[0] + offsetElementX;
+                const newElementPosY = mouseY - this.startMouseCoordinate[1] + offsetElementY;
+
+                element.style.left = `${newElementPosX}px`;
+                element.style.top = `${newElementPosY}px`;
+            }
+        });
+
+        // Новая позиция блока
+        const newPosX = mouseX - this.startMouseCoordinate[0] + offsetGameBoxX;
+        const newPosY = mouseY - this.startMouseCoordinate[1] + offsetGameBoxY;
+
+        if (newPosX >= 0 && newPosY >= 0 && newPosX <= 650 && newPosY <= 650) {
+            box.style.left = `${newPosX}px`;
+            box.style.top = `${newPosY}px`;
+        }
+    }
+
+    getBooleanCompound(box_1, box_2) {
+        const rectBox_1 = box_1.getBoundingClientRect();
+        const rectBox_2 = box_2.getBoundingClientRect();
+
+        const offsetBox_1 = [rectBox_1.left, rectBox_1.right, rectBox_1.top, rectBox_1.bottom];
+        const offsetBox_2 = [rectBox_2.left, rectBox_2.right, rectBox_2.top, rectBox_2.bottom];
+        let result = false;
+        offsetBox_1.forEach((offsetSideBox_1) => {
+            offsetBox_2.forEach((offsetSideBox_2) => {
+                const difference = offsetSideBox_1 - offsetSideBox_2;
+                if (difference == 0) {
+                    result = true;
+                }
+            });
+        });
+
+        return result;
+    }
+
+    // TODO: доделать прилепание и разлипание
+    mooveActiveGameBox() {
         const gameContainer = document.querySelector(".gameContainer");
         gameContainer.addEventListener("mousemove", (event) => {
-            if (this.mooving && this.mooveGameBox && this.startMouseCoordinate) {
+            if (this.mooving && this.moovingGameBox && this.startMouseCoordinate) {
 
-                // Расстояние от края игровой площадки до края блока
-                const gameContainer = document.querySelector(".gameContainer");
-                const rectGameBox = this.moovingGameBox.getBoundingClientRect();
-                const rectContainer = gameContainer.getBoundingClientRect();
-                const offsetGameBoxX = rectGameBox.left - rectContainer.left;
-                const offsetGameBoxY = rectGameBox.top - rectContainer.top;
+                this.mooveGameBox(this.moovingGameBox, event);
+                this.anotherGameBox.forEach(element => {
+                    if (this.getBooleanCompound(this.moovingGameBox, element) && !this.connectedElements.includes(element)) {
+                        this.connectedElements.push(this.moovingGameBox, element);
+                    }
+                });
 
-                // Координаты мыши
                 const mouseX = event.pageX;
                 const mouseY = event.pageY;
 
-                // Новая позиция блока
-                const newPosX = mouseX - this.startMouseCoordinate[0] + offsetGameBoxX;
-                const newPosY = mouseY - this.startMouseCoordinate[1] + offsetGameBoxY;
-
-                if (newPosX >= 0 && newPosY >= 0 && newPosX <= 650 && newPosY <= 650) {
-                    this.moovingGameBox.style.left = `${newPosX}px`;
-                    this.moovingGameBox.style.top = `${newPosY}px`;
-                }
                 this.startMouseCoordinate[0] = mouseX;
                 this.startMouseCoordinate[1] = mouseY;
             }
@@ -113,6 +159,6 @@ export default class Game {
             this.anotherGameBox = null;
         });
 
-        this.mooveGameBox();
+        this.mooveActiveGameBox();
     }
 }

@@ -5,6 +5,7 @@ export default class Game {
     moovingGameBox = null;
     startMouseCoordinate = null;
     connectedElements = [];
+    unconnectBtn = null;
 
     removeActiveColorClasses() {
         const activeColors = document.querySelectorAll(".selectColorBox__active");
@@ -116,10 +117,31 @@ export default class Game {
             }
         }
 
+        if (result) {
+            this.unconnectBtn.disabled = false;
+        } else {
+            this.unconnectBtn.disabled = true;
+        }
+
         return result;
     }
 
-    // TODO: доделать прилепание и разлипание
+    unconnect () {
+        if (this.unconnectBtn && !this.unconnectBtn.disabled) {
+            this.connectedElements.forEach(element => {
+                if (element !== this.selectedGameBox) {
+                    element.style.top = "10px";
+                    element.style.left = "10px";
+                } else {
+                    element.style.top = "629px";
+                    element.style.left = "629px";
+                }
+            });
+
+            this.connectedElements = [];
+        } 
+    }
+
     mooveActiveGameBox() {
         const gameContainer = document.querySelector(".gameContainer");
         gameContainer.addEventListener("mousemove", (event) => {
@@ -146,6 +168,13 @@ export default class Game {
         const selectColorBoxes = document.querySelectorAll('.selectColorBox');
         const gameBoxes = document.querySelectorAll(".touchBlock");
         const gameContainer = document.querySelector(".gameContainer");
+        const btn = document.querySelector(".unconnectBtn");
+
+        this.unconnectBtn = btn;
+
+        btn.addEventListener("click", () => {
+            this.unconnect();
+        });
 
         selectColorBoxes.forEach(selectColorBox => {
             selectColorBox.addEventListener("mousedown", () => {
